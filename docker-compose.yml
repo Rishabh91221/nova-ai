@@ -1,0 +1,19 @@
+# Nova AI with its data in a named volume, reachable only from this machine.
+# Put secrets in a .env file next to this file (never in the compose file):
+#   NOVA_DB_KEY=...          (npm run db-key)
+#   NOVA_ENCRYPTION_KEY=...  (npm run db-key)
+services:
+  nova:
+    build: .
+    image: nova-ai
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - nova-data:/data
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
+
+volumes:
+  nova-data:

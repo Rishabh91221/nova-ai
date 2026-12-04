@@ -1,0 +1,18 @@
+[package]
+name = "nova-ai-desktop"
+version = "0.1.0"
+description = "Nova AI desktop shell: runs the local Nova server and shows its workspace."
+edition = "2021"
+rust-version = "1.77.2"
+license = "UNLICENSED"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true

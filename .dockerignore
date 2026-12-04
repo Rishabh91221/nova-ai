@@ -1,0 +1,12 @@
+node_modules
+data
+docs
+tests
+outputs
+mobile
+desktop
+.git
+*.db
+*.db-wal
+*.db-shm
+.env

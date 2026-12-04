@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nova AI</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <meta name="theme-color" content="#2f5d50" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Conversations">
+      <div class="brand">Nova AI</div>
+      <button id="new-chat" class="primary" type="button">New chat</button>
+      <input id="search" type="search" placeholder="Search conversations" aria-label="Search conversations" />
+      <ul id="conversation-list" class="conversation-list"></ul>
+
+      <details class="panel" open>
+        <summary>Files</summary>
+        <label class="file-picker">
+          <span>Add files</span>
+          <input id="file-input" type="file" multiple
+                 accept=".txt,.md,.csv,.tsv,.json,.yaml,.yml,.log,.html,.htm,.pdf,.docx,.odt,.epub,.rtf,.png,.jpg,.jpeg,.tif,.tiff,.bmp" />
+        </label>
+        <p id="file-note" class="note" role="status"></p>
+        <ul id="file-list" class="item-list"></ul>
+      </details>
+
+      <details class="panel">
+        <summary>Research</summary>
+        <form id="url-form" class="memory-form">
+          <input id="url-input" type="url" placeholder="https://…" aria-label="Web page address" />
+          <button type="submit" class="secondary">Add page</button>
+        </form>
+        <form id="search-form" class="memory-form">
+          <input id="search-input" type="search" placeholder="Search the web" aria-label="Web search" />
+          <button type="submit" class="secondary">Search</button>
+        </form>
+        <p id="research-note" class="note" role="status"></p>
+        <ul id="search-results" class="item-list"></ul>
+      </details>
+
+      <details class="panel">
+        <summary>Agent</summary>
+        <form id="agent-form" class="stack">
+          <textarea id="agent-goal" rows="2" maxlength="2000" placeholder="Give Nova a goal…" aria-label="Agent goal"></textarea>
+          <button type="submit" class="secondary">Start run</button>
+        </form>
+        <ul id="agent-list" class="item-list"></ul>
+      </details>
+
+      <details class="panel">
+        <summary>Code</summary>
+        <form id="repo-form" class="memory-form">
+          <input id="repo-path" type="text" placeholder="folder inside the workspace" aria-label="Repository folder" />
+          <button type="submit" class="secondary">Index</button>
+        </form>
+        <p id="repo-note" class="note" role="status"></p>
+        <ul id="repo-list" class="item-list"></ul>
+        <pre id="repo-output" class="output" hidden></pre>
+      </details>
+
+      <details class="panel" id="compare-panel">
+        <summary>Compare models</summary>
+        <form id="compare-form" class="stack">
+          <textarea id="compare-prompt" rows="2" maxlength="32000" placeholder="One prompt for every model…" aria-label="Prompt to compare"></textarea>
+          <select id="compare-a" aria-label="First model"></select>
+          <select id="compare-b" aria-label="Second model"></select>
+          <select id="compare-c" aria-label="Third model (optional)"></select>
+          <button type="submit" class="secondary">Compare</button>
+        </form>
+        <p class="note">Comparisons are not saved to a conversation. Each model is charged or metered as usual.</p>
+        <div id="compare-results" class="stack"></div>
+        <p id="compare-error" class="note" role="status"></p>
+      </details>
+
+      <details class="panel">
+        <summary>Memory</summary>
+        <form id="memory-form" class="memory-form">
+          <input id="memory-input" type="text" maxlength="500"
+                 placeholder="Something to remember…" aria-label="New memory" />
+          <button type="submit" class="secondary">Save</button>
+        </form>
+        <ul id="memory-list" class="item-list"></ul>
+      </details>
+      <details class="panel" id="admin-panel" hidden>
+        <summary>Admin</summary>
+        <button id="open-providers" type="button" class="secondary">Model providers…</button>
+        <form id="user-form" class="stack">
+          <input id="new-username" type="text" placeholder="username" aria-label="New username" maxlength="32" />
+          <input id="new-password" type="password" placeholder="password (10+ characters)" aria-label="New password" maxlength="200" />
+          <label class="note"><input id="new-admin" type="checkbox" /> Administrator</label>
+          <button type="submit" class="secondary">Create account</button>
+        </form>
+        <ul id="user-list" class="item-list"></ul>
+        <div class="memory-form">
+          <button id="backup-now" type="button" class="secondary">Back up now</button>
+        </div>
+        <p id="admin-note" class="note" role="status"></p>
+        <ul id="backup-list" class="item-list"></ul>
+        <p id="restore-note" class="note" role="status"></p>
+        <h3 class="note">Model usage (all accounts)</h3>
+        <ul id="usage-list" class="item-list"></ul>
+        <p id="usage-note" class="note"></p>
+      </details>
+      <p id="security-note" class="note security" role="note"></p>
+      <button id="logout" type="button" class="secondary" hidden>Sign out</button>
+    </aside>
+
+    <main class="main">
+      <div id="chat-page" class="chat-page">
+      <header class="topbar">
+        <label class="field">
+          <span>Model</span>
+          <select id="model" aria-label="Model"></select>
+        </label>
+        <label class="field">
+          <span>Mode</span>
+          <select id="mode" aria-label="Processing mode">
+            <option value="auto">Auto</option>
+            <option value="local">Local only</option>
+            <option value="cloud">Cloud only</option>
+          </select>
+        </label>
+        <p id="locality-note" class="note" role="status"></p>
+      </header>
+
+      <section id="messages" class="messages" aria-live="polite"></section>
+
+      <form id="composer" class="composer">
+        <textarea id="input" rows="2" maxlength="32000" placeholder="Message Nova…" aria-label="Message"></textarea>
+        <div class="composer-actions">
+          <button id="stop" type="button" class="secondary" hidden>Stop</button>
+          <button id="send" type="submit" class="primary">Send</button>
+        </div>
+      </form>
+      <p id="error" class="error" role="alert" hidden></p>
+      </div>
+
+      <section id="providers-page" class="providers-page" aria-labelledby="providers-title" hidden>
+        <header class="providers-head">
+          <h2 id="providers-title">Model providers</h2>
+          <button id="back-to-chat" type="button" class="secondary">Back to chat</button>
+        </header>
+        <p class="note">Add an OpenAI-compatible service with its API key, then choose the models to offer. The key is encrypted on this server and is never shown again. A server on your own network (such as LM Studio) needs no key.</p>
+
+        <section class="provider-card">
+          <h3>Add a provider</h3>
+          <form id="provider-form" class="stack" autocomplete="off">
+            <input id="provider-name" type="text" maxlength="60" placeholder="Name, for example OpenAI" aria-label="Provider name" />
+            <input id="provider-url" type="url" value="https://api.openai.com/v1" aria-label="Base address" />
+            <input id="provider-key" type="password" placeholder="API key (leave empty for a local server)" aria-label="API key" autocomplete="new-password" />
+            <button type="submit" class="secondary">List models</button>
+          </form>
+          <div id="discover-area" class="stack" hidden>
+            <p class="note" id="discover-note"></p>
+            <ul id="discover-list" class="model-list"></ul>
+            <button id="add-provider" type="button" class="primary">Add with selected models</button>
+          </div>
+        </section>
+
+        <h3 class="providers-subhead">Saved providers</h3>
+        <div id="provider-list" class="stack"></div>
+        <p id="providers-error" class="error" role="alert" hidden></p>
+      </section>
+    </main>
+  </div>
+  <dialog id="login" aria-labelledby="login-title">
+    <form id="login-form" method="dialog">
+      <h2 id="login-title">Sign in to Nova</h2>
+      <p id="login-hint" class="note">Enter your username and password.</p>
+      <label class="stack"><span>Username</span>
+        <input id="login-username" type="text" autocomplete="username" required maxlength="32" /></label>
+      <label class="stack"><span>Password</span>
+        <input id="login-password" type="password" autocomplete="current-password" required maxlength="200" /></label>
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <div class="composer-actions">
+        <button type="submit" class="primary" value="ok">Continue</button>
+        <button type="submit" class="secondary" value="cancel" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

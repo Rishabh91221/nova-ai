@@ -1,0 +1,22 @@
+{
+  "name": "nova-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nova AI: local-first, multimodal, provider-independent AI workspace (modular monolith).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server/src/index.js",
+    "test": "node --test tests/*.test.js",
+    "restore": "node server/src/restore.js",
+    "user": "node server/src/users.js",
+    "db-key": "node server/src/db-key.js",
+    "encrypt-db": "node server/src/encrypt-db.js"
+  },
+  "license": "UNLICENSED",
+  "optionalDependencies": {
+    "better-sqlite3-multiple-ciphers": "^11.10.0"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Nova AI",
+  "version": "0.1.0",
+  "identifier": "ai.nova.workspace",
+  "build": {
+    "frontendDist": "../../web"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": ["icons/icon.png"],
+    "resources": {
+      "../../server": "server",
+      "../../web": "web",
+      "../../package.json": "package.json"
+    }
+  }
+}

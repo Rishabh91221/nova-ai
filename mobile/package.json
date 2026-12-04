@@ -1,0 +1,22 @@
+{
+  "name": "nova-ai-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nova AI mobile shell (Capacitor). Loads the workspace from your own Nova server.",
+  "type": "module",
+  "scripts": {
+    "configure": "node scripts/configure.mjs",
+    "sync": "npm run configure && cap sync",
+    "android": "npm run sync && cap open android",
+    "ios": "npm run sync && cap open ios"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
+}
